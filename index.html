@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Discord Account Status</title>
+  <style>
+    body { background:#0d1117; color:white; font-family:Inter,system-ui,Arial; height:100vh; margin:0; display:flex; align-items:center; justify-content:center; text-align:center; }
+    .safe{ color:#22c55e; font-size:3rem; font-weight:700; }
+    .terminated{ color:#ef4444; font-size:3rem; font-weight:700; }
+    .loading{ color:#9ca3af; font-size:1.2rem; }
+    .error{ color:#f97316; font-size:1.2rem; }
+  </style>
+</head>
+<body>
+  <div id="status" class="loading">Checking account status...</div>
+
+  <script>
+    const USER_ID = '1333759814920048713';
+    // Replace with raw gist URL or raw.githubusercontent.com url to your status.json
+    const JSON_URL = 'https://gist.githubusercontent.com/TristanTheBestScripterEver/3180fadb3ee228e5f24d0fb0bdb01fd3/raw/95239073a3e2aecd1f7608d541a9c63d1806c943/status.json';
+    const THRESHOLD_DAYS = 14;
+
+    async function checkStatus(){
+      const el = document.getElementById('status');
+      try {
+        const res = await fetch(JSON_URL, {cache:'no-store'});
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data || !data.users || !data.users[USER_ID]) {
+          el.className = 'error';
+          el.textContent = 'User not found in data.';
+          return;
+        }
+        const last = new Date(data.users[USER_ID].last_online);
+        if (isNaN(last)) { el.className='error'; el.textContent='Bad last_online value'; return; }
+        const days = (Date.now() - last.getTime()) / (1000*60*60*24);
+        if (days > THRESHOLD_DAYS) {
+          el.className = 'terminated';
+          el.textContent = '🚫 My Account Has Been Terminated';
+        } else {
+          el.className = 'safe';
+          el.textContent = '✅ My Account Is Safe 👍';
+        }
+      } catch (err) {
+        el.className = 'error';
+        el.textContent = 'Error loading data: ' + err.message;
+        console.error(err);
+      }
+    }
+
+    checkStatus();
+    // Optional: auto refresh every 5 minutes
+    setInterval(checkStatus, 5*60*1000);
+  </script>
+</body>
+</html>
