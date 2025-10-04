@@ -4,28 +4,81 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Discord Account Status</title>
+
     <style>
+      :root {
+        --safe-color: #00ff99;
+        --terminated-color: #ff4444;
+        --bg-color: #0d1117;
+        --card-bg: #161b22;
+      }
+
       body {
-        font-family: Arial, sans-serif;
-        background-color: #0d1117;
+        background: var(--bg-color);
         color: white;
+        font-family: "Inter", "Segoe UI", sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .card {
+        background: var(--card-bg);
+        border-radius: 20px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+        padding: 40px 60px;
         text-align: center;
-        padding: 100px 20px;
+        max-width: 400px;
+        width: 90%;
+        transition: 0.5s ease all;
       }
+
+      .status-text {
+        font-size: 2em;
+        font-weight: 700;
+        margin: 10px 0;
+      }
+
       .safe {
-        color: #00ff7f;
-        font-size: 3em;
-        font-weight: bold;
+        color: var(--safe-color);
+        animation: fadeGreen 2s ease-in-out infinite alternate;
       }
+
       .terminated {
-        color: #ff5555;
-        font-size: 3em;
-        font-weight: bold;
+        color: var(--terminated-color);
+        animation: fadeRed 2s ease-in-out infinite alternate;
+      }
+
+      @keyframes fadeGreen {
+        from { color: #00ff99; }
+        to { color: #00cc66; }
+      }
+
+      @keyframes fadeRed {
+        from { color: #ff4444; }
+        to { color: #ff0000; }
+      }
+
+      .footer {
+        margin-top: 15px;
+        font-size: 0.9em;
+        color: #888;
+      }
+
+      .loading {
+        color: #ccc;
+        font-size: 1.5em;
       }
     </style>
   </head>
+
   <body>
-    <div id="status">Loading...</div>
+    <div class="card">
+      <div id="status" class="loading">Checking account status...</div>
+      <div class="footer">Tracked via Discord Bot + GitHub Gist</div>
+    </div>
 
     <script>
       const gistUrl =
@@ -33,36 +86,34 @@
       const userId = "1333759814920048713";
 
       async function checkStatus() {
+        const statusDiv = document.getElementById("status");
+
         try {
-          const response = await fetch(gistUrl + "?cache=" + Date.now());
-          const data = await response.json();
-          const lastOnline = data.users[userId].last_online;
+          const res = await fetch(gistUrl + "?cache=" + Date.now());
+          if (!res.ok) throw new Error("Gist fetch failed");
+          const data = await res.json();
 
-          const lastDate = new Date(lastOnline);
+          const lastOnline = new Date(data.users[userId].last_online);
           const now = new Date();
+          const diffDays = (now - lastOnline) / (1000 * 60 * 60 * 24);
 
-          // Calculate time difference in days
-          const diffDays = (now - lastDate) / (1000 * 60 * 60 * 24);
-
-          const statusDiv = document.getElementById("status");
-
-          console.log("Last online:", lastDate);
-          console.log("Now:", now);
+          console.log("Last online:", lastOnline);
           console.log("Days since last online:", diffDays);
 
           if (isNaN(diffDays)) {
-            statusDiv.innerHTML = "⚠️ Failed to parse date.";
+            statusDiv.textContent = "⚠️ Failed to parse date";
+            statusDiv.className = "status-text";
           } else if (diffDays > 14) {
-            statusDiv.innerHTML = "🚫 My Account Has Been Terminated";
-            statusDiv.className = "terminated";
+            statusDiv.textContent = "🚫 My Account Has Been Terminated";
+            statusDiv.className = "status-text terminated";
           } else {
-            statusDiv.innerHTML = "✅ My Account Is Safe 👍";
-            statusDiv.className = "safe";
+            statusDiv.textContent = "✅ My Account Is Safe 👍";
+            statusDiv.className = "status-text safe";
           }
-        } catch (error) {
-          console.error("Error loading account data:", error);
-          document.getElementById("status").innerHTML =
-            "⚠️ Error loading account data.";
+        } catch (err) {
+          console.error(err);
+          statusDiv.textContent = "⚠️ Error loading data.";
+          statusDiv.className = "status-text";
         }
       }
 
