@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Discord Account Status</title>
-
     <style>
       :root {
         --safe-color: #00ff99;
@@ -36,27 +35,27 @@
       }
 
       .status-text {
-        font-size: 2em;
+        font-size: 2.5em;
         font-weight: 700;
         margin: 10px 0;
       }
 
       .safe {
         color: var(--safe-color);
-        animation: fadeGreen 2s ease-in-out infinite alternate;
+        animation: pulseGreen 2s ease-in-out infinite alternate;
       }
 
       .terminated {
         color: var(--terminated-color);
-        animation: fadeRed 2s ease-in-out infinite alternate;
+        animation: pulseRed 2s ease-in-out infinite alternate;
       }
 
-      @keyframes fadeGreen {
+      @keyframes pulseGreen {
         from { color: #00ff99; }
         to { color: #00cc66; }
       }
 
-      @keyframes fadeRed {
+      @keyframes pulseRed {
         from { color: #ff4444; }
         to { color: #ff0000; }
       }
@@ -66,58 +65,12 @@
         font-size: 0.9em;
         color: #888;
       }
-
-      .loading {
-        color: #ccc;
-        font-size: 1.5em;
-      }
     </style>
   </head>
-
   <body>
     <div class="card">
-      <div id="status" class="loading">Checking account status...</div>
-      <div class="footer">Tracked via Discord Bot + GitHub Gist</div>
+      <!-- Change the class and text below manually if terminated -->
+      <div class="status-text safe">✅ My Account Is Not Terminated 👍</div>
     </div>
-
-    <script>
-      const gistUrl =
-        "https://gist.githubusercontent.com/TristanTheBestScripterEver/3180fadb3ee228e5f24d0fb0bdb01fd3/raw/status.json";
-      const userId = "1333759814920048713";
-
-      async function checkStatus() {
-        const statusDiv = document.getElementById("status");
-
-        try {
-          const res = await fetch(gistUrl + "?cache=" + Date.now());
-          if (!res.ok) throw new Error("Gist fetch failed");
-          const data = await res.json();
-
-          const lastOnline = new Date(data.users[userId].last_online);
-          const now = new Date();
-          const diffDays = (now - lastOnline) / (1000 * 60 * 60 * 24);
-
-          console.log("Last online:", lastOnline);
-          console.log("Days since last online:", diffDays);
-
-          if (isNaN(diffDays)) {
-            statusDiv.textContent = "⚠️ Failed to parse date";
-            statusDiv.className = "status-text";
-          } else if (diffDays > 14) {
-            statusDiv.textContent = "🚫 My Account Has Been Terminated";
-            statusDiv.className = "status-text terminated";
-          } else {
-            statusDiv.textContent = "✅ My Account Is Safe 👍";
-            statusDiv.className = "status-text safe";
-          }
-        } catch (err) {
-          console.error(err);
-          statusDiv.textContent = "⚠️ Error loading data.";
-          statusDiv.className = "status-text";
-        }
-      }
-
-      checkStatus();
-    </script>
   </body>
 </html>
